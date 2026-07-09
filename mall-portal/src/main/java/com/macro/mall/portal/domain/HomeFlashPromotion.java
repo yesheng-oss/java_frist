@@ -8,20 +8,29 @@ import java.util.Date;
 import java.util.List;
 
 /**
- * 首页秒杀场次信息封装
- * Created by macro on 2019/1/28.
+ * Flash promotion session model for home page.
  */
 @Getter
 @Setter
 public class HomeFlashPromotion {
-    @Schema(title = "本场开始时间")
+    @Schema(title = "flashPromotionId")
+    private Long flashPromotionId;
+
+    @Schema(title = "flashPromotionSessionId")
+    private Long flashPromotionSessionId;
+
+    @Schema(title = "startTime")
     private Date startTime;
-    @Schema(title = "本场结束时间")
+
+    @Schema(title = "endTime")
     private Date endTime;
-    @Schema(title = "下场开始时间")
+
+    @Schema(title = "nextStartTime")
     private Date nextStartTime;
-    @Schema(title = "下场结束时间")
+
+    @Schema(title = "nextEndTime")
     private Date nextEndTime;
-    @Schema(title = "属于该秒杀活动的商品")
+
+    @Schema(title = "productList")
     private List<FlashPromotionProduct> productList;
 }

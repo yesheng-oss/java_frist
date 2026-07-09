@@ -8,16 +8,29 @@ import lombok.Setter;
 import java.math.BigDecimal;
 
 /**
- * 秒杀信息和商品对象封装
- * Created by macro on 2019/1/28.
+ * Flash promotion product view model.
  */
 @Getter
 @Setter
-public class FlashPromotionProduct extends PmsProduct{
-    @Schema(title = "秒杀价格")
+public class FlashPromotionProduct extends PmsProduct {
+    @Schema(title = "relationId")
+    private Long relationId;
+
+    @Schema(title = "flashPromotionId")
+    private Long flashPromotionId;
+
+    @Schema(title = "flashPromotionSessionId")
+    private Long flashPromotionSessionId;
+
+    @Schema(title = "flashPromotionPrice")
     private BigDecimal flashPromotionPrice;
-    @Schema(title = "用于秒杀到数量")
+
+    @Schema(title = "flashPromotionCount")
     private Integer flashPromotionCount;
-    @Schema(title = "秒杀限购数量")
+
+    @Schema(title = "flashPromotionLimit")
     private Integer flashPromotionLimit;
+
+    @Schema(title = "currentStock")
+    private Integer currentStock;
 }
