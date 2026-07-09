@@ -7,11 +7,11 @@ import java.io.Serial;
 import java.io.Serializable;
 
 /**
- * 秒杀异步下单消息
+ * Promotion activity asynchronous order message.
  */
 @Getter
 @Setter
-public class FlashPromotionOrderMessage implements Serializable {
+public class PromotionActivityOrderMessage implements Serializable {
     @Serial
     private static final long serialVersionUID = 1L;
 

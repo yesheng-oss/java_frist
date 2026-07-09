@@ -66,7 +66,7 @@ public class OmsPortalOrderServiceImpl implements OmsPortalOrderService {
     @Autowired
     private CancelOrderSender cancelOrderSender;
     @Autowired
-    private FlashPromotionService flashPromotionService;
+    private PromotionActivityService promotionActivityService;
 
     @Override
     public ConfirmOrderResult generateConfirmOrder(List<Long> cartIds) {
@@ -291,7 +291,7 @@ public class OmsPortalOrderServiceImpl implements OmsPortalOrderService {
                 UmsMember member = memberService.getById(timeOutOrder.getMemberId());
                 memberService.updateIntegration(timeOutOrder.getMemberId(), member.getIntegration() + timeOutOrder.getUseIntegration());
             }
-            flashPromotionService.cancelFlashPromotionOrder(timeOutOrder);
+            promotionActivityService.cancelPromotionActivityOrder(timeOutOrder);
         }
         return timeOutOrders.size();
     }
@@ -324,7 +324,7 @@ public class OmsPortalOrderServiceImpl implements OmsPortalOrderService {
                 UmsMember member = memberService.getById(cancelOrder.getMemberId());
                 memberService.updateIntegration(cancelOrder.getMemberId(), member.getIntegration() + cancelOrder.getUseIntegration());
             }
-            flashPromotionService.cancelFlashPromotionOrder(cancelOrder);
+            promotionActivityService.cancelPromotionActivityOrder(cancelOrder);
         }
     }
 

@@ -1,12 +1,27 @@
 package com.macro.mall.portal.service.impl;
 
 import com.github.pagehelper.PageHelper;
-import com.macro.mall.mapper.*;
-import com.macro.mall.model.*;
+import com.macro.mall.mapper.CmsSubjectMapper;
+import com.macro.mall.mapper.PmsProductCategoryMapper;
+import com.macro.mall.mapper.PmsProductMapper;
+import com.macro.mall.mapper.SmsFlashPromotionMapper;
+import com.macro.mall.mapper.SmsFlashPromotionSessionMapper;
+import com.macro.mall.mapper.SmsHomeAdvertiseMapper;
+import com.macro.mall.model.CmsSubject;
+import com.macro.mall.model.CmsSubjectExample;
+import com.macro.mall.model.PmsProduct;
+import com.macro.mall.model.PmsProductCategory;
+import com.macro.mall.model.PmsProductCategoryExample;
+import com.macro.mall.model.SmsFlashPromotion;
+import com.macro.mall.model.SmsFlashPromotionExample;
+import com.macro.mall.model.SmsFlashPromotionSession;
+import com.macro.mall.model.SmsFlashPromotionSessionExample;
+import com.macro.mall.model.SmsHomeAdvertise;
+import com.macro.mall.model.SmsHomeAdvertiseExample;
 import com.macro.mall.portal.dao.HomeDao;
-import com.macro.mall.portal.domain.FlashPromotionProduct;
 import com.macro.mall.portal.domain.HomeContentResult;
-import com.macro.mall.portal.domain.HomeFlashPromotion;
+import com.macro.mall.portal.domain.HomePromotionActivity;
+import com.macro.mall.portal.domain.PromotionActivityProduct;
 import com.macro.mall.portal.service.HomeService;
 import com.macro.mall.portal.util.DateUtil;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,8 +32,7 @@ import java.util.Date;
 import java.util.List;
 
 /**
- * 首页内容管理Service实现类
- * Created by macro on 2019/1/28.
+ * Home content service implementation.
  */
 @Service
 public class HomeServiceImpl implements HomeService {
@@ -42,7 +56,7 @@ public class HomeServiceImpl implements HomeService {
         HomeContentResult result = new HomeContentResult();
         result.setAdvertiseList(getHomeAdvertiseList());
         result.setBrandList(homeDao.getRecommendBrandList(0, 6));
-        result.setHomeFlashPromotion(getHomeFlashPromotion());
+        result.setHomePromotionActivity(getHomePromotionActivity());
         result.setNewProductList(homeDao.getNewProductList(0, 4));
         result.setHotProductList(homeDao.getHotProductList(0, 4));
         result.setSubjectList(homeDao.getRecommendSubjectList(0, 4));
@@ -52,7 +66,7 @@ public class HomeServiceImpl implements HomeService {
     @Override
     public List<PmsProduct> recommendProductList(Integer pageSize, Integer pageNum) {
         PageHelper.startPage(pageNum, pageSize);
-        PmsProductExample example = new PmsProductExample();
+        com.macro.mall.model.PmsProductExample example = new com.macro.mall.model.PmsProductExample();
         example.createCriteria().andDeleteStatusEqualTo(0).andPublishStatusEqualTo(1);
         return productMapper.selectByExample(example);
     }
@@ -89,27 +103,27 @@ public class HomeServiceImpl implements HomeService {
         return homeDao.getNewProductList(offset, pageSize);
     }
 
-    private HomeFlashPromotion getHomeFlashPromotion() {
-        HomeFlashPromotion homeFlashPromotion = new HomeFlashPromotion();
+    private HomePromotionActivity getHomePromotionActivity() {
+        HomePromotionActivity promotionActivity = new HomePromotionActivity();
         Date now = new Date();
         SmsFlashPromotion flashPromotion = getFlashPromotion(now);
         if (flashPromotion != null) {
             SmsFlashPromotionSession flashPromotionSession = getFlashPromotionSession(now);
             if (flashPromotionSession != null) {
-                homeFlashPromotion.setFlashPromotionId(flashPromotion.getId());
-                homeFlashPromotion.setFlashPromotionSessionId(flashPromotionSession.getId());
-                homeFlashPromotion.setStartTime(flashPromotionSession.getStartTime());
-                homeFlashPromotion.setEndTime(flashPromotionSession.getEndTime());
-                SmsFlashPromotionSession nextSession = getNextFlashPromotionSession(homeFlashPromotion.getStartTime());
+                promotionActivity.setActivityId(flashPromotion.getId());
+                promotionActivity.setSessionId(flashPromotionSession.getId());
+                promotionActivity.setStartTime(flashPromotionSession.getStartTime());
+                promotionActivity.setEndTime(flashPromotionSession.getEndTime());
+                SmsFlashPromotionSession nextSession = getNextFlashPromotionSession(promotionActivity.getStartTime());
                 if (nextSession != null) {
-                    homeFlashPromotion.setNextStartTime(nextSession.getStartTime());
-                    homeFlashPromotion.setNextEndTime(nextSession.getEndTime());
+                    promotionActivity.setNextStartTime(nextSession.getStartTime());
+                    promotionActivity.setNextEndTime(nextSession.getEndTime());
                 }
-                List<FlashPromotionProduct> flashProductList = homeDao.getFlashProductList(flashPromotion.getId(), flashPromotionSession.getId());
-                homeFlashPromotion.setProductList(flashProductList);
+                List<PromotionActivityProduct> productList = homeDao.getPromotionProductList(flashPromotion.getId(), flashPromotionSession.getId());
+                promotionActivity.setProductList(productList);
             }
         }
-        return homeFlashPromotion;
+        return promotionActivity;
     }
 
     private SmsFlashPromotionSession getNextFlashPromotionSession(Date date) {

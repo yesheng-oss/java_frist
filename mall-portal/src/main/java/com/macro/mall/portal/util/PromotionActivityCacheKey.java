@@ -1,13 +1,13 @@
 package com.macro.mall.portal.util;
 
 /**
- * 秒杀缓存Key工具类
+ * Promotion activity cache key utilities.
  */
-public final class FlashPromotionCacheKey {
-    private static final String PREFIX = "mall:flash";
-    private static final String ORDER_MARK = "FLASH_PROMOTION:";
+public final class PromotionActivityCacheKey {
+    private static final String PREFIX = "commerce:promotion";
+    private static final String ORDER_MARK = "PROMOTION_ACTIVITY:";
 
-    private FlashPromotionCacheKey() {
+    private PromotionActivityCacheKey() {
     }
 
     public static String stockKey(Long relationId) {

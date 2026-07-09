@@ -13,8 +13,7 @@ import org.springframework.web.servlet.config.annotation.ViewControllerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 /**
- * SpringDoc相关配置
- * Created by macro on 2024/3/5.
+ * SpringDoc configuration.
  */
 @Configuration
 public class SpringDocConfig implements WebMvcConfigurer {
@@ -24,14 +23,14 @@ public class SpringDocConfig implements WebMvcConfigurer {
     @Bean
     public OpenAPI mallAdminOpenAPI() {
         return new OpenAPI()
-                .info(new Info().title("mall前台系统")
-                        .description("mall前台相关接口文档")
+                .info(new Info().title("Commerce Portal API")
+                        .description("API documentation for the customer-facing commerce portal.")
                         .version("v1.0.0")
                         .license(new License().name("Apache 2.0")
-                                .url("https://github.com/macrozheng/mall-learning")))
+                                .url("https://www.apache.org/licenses/LICENSE-2.0")))
                 .externalDocs(new ExternalDocumentation()
-                        .description("SpringBoot实战电商项目mall（60K+Star）全套文档")
-                        .url("http://www.macrozheng.com"))
+                        .description("Project documentation and integration notes.")
+                        .url("https://example.com/docs"))
                 .addSecurityItem(new SecurityRequirement().addList(SECURITY_SCHEME_NAME))
                 .components(new Components()
                         .addSecuritySchemes(SECURITY_SCHEME_NAME,
@@ -44,9 +43,7 @@ public class SpringDocConfig implements WebMvcConfigurer {
 
     @Override
     public void addViewControllers(ViewControllerRegistry registry) {
-        //配置访问`/swagger-ui/`路径时可以直接跳转到`/swagger-ui/index.html`
+        // Redirect `/swagger-ui/` to the generated Swagger UI entry page.
         registry.addViewController("/swagger-ui/").setViewName("redirect:/swagger-ui/index.html");
     }
-
 }
-

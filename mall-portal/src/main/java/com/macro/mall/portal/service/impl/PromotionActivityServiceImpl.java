@@ -2,16 +2,42 @@ package com.macro.mall.portal.service.impl;
 
 import com.macro.mall.common.exception.ApiException;
 import com.macro.mall.common.service.RedisService;
-import com.macro.mall.mapper.*;
-import com.macro.mall.model.*;
+import com.macro.mall.mapper.OmsOrderItemMapper;
+import com.macro.mall.mapper.OmsOrderMapper;
+import com.macro.mall.mapper.OmsOrderSettingMapper;
+import com.macro.mall.mapper.PmsProductMapper;
+import com.macro.mall.mapper.PmsSkuStockMapper;
+import com.macro.mall.mapper.SmsFlashPromotionMapper;
+import com.macro.mall.mapper.SmsFlashPromotionProductRelationMapper;
+import com.macro.mall.mapper.SmsFlashPromotionSessionMapper;
+import com.macro.mall.mapper.UmsMemberReceiveAddressMapper;
+import com.macro.mall.model.OmsOrder;
+import com.macro.mall.model.OmsOrderExample;
+import com.macro.mall.model.OmsOrderItem;
+import com.macro.mall.model.OmsOrderItemExample;
+import com.macro.mall.model.OmsOrderSetting;
+import com.macro.mall.model.OmsOrderSettingExample;
+import com.macro.mall.model.PmsProduct;
+import com.macro.mall.model.PmsSkuStock;
+import com.macro.mall.model.SmsFlashPromotion;
+import com.macro.mall.model.SmsFlashPromotionExample;
+import com.macro.mall.model.SmsFlashPromotionProductRelation;
+import com.macro.mall.model.SmsFlashPromotionSession;
+import com.macro.mall.model.SmsFlashPromotionSessionExample;
+import com.macro.mall.model.UmsMember;
+import com.macro.mall.model.UmsMemberReceiveAddress;
 import com.macro.mall.portal.component.CancelOrderSender;
-import com.macro.mall.portal.component.FlashPromotionOrderSender;
+import com.macro.mall.portal.component.PromotionActivityOrderSender;
 import com.macro.mall.portal.dao.HomeDao;
-import com.macro.mall.portal.domain.*;
-import com.macro.mall.portal.service.FlashPromotionService;
+import com.macro.mall.portal.domain.HomePromotionActivity;
+import com.macro.mall.portal.domain.PromotionActivityOrderMessage;
+import com.macro.mall.portal.domain.PromotionActivityOrderParam;
+import com.macro.mall.portal.domain.PromotionActivityOrderResult;
+import com.macro.mall.portal.domain.PromotionActivityProduct;
+import com.macro.mall.portal.service.PromotionActivityService;
 import com.macro.mall.portal.service.UmsMemberService;
 import com.macro.mall.portal.util.DateUtil;
-import com.macro.mall.portal.util.FlashPromotionCacheKey;
+import com.macro.mall.portal.util.PromotionActivityCacheKey;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.RedisTemplate;
@@ -27,10 +53,10 @@ import java.util.Date;
 import java.util.List;
 
 /**
- * Flash promotion service implementation.
+ * Promotion activity service implementation.
  */
 @Service
-public class FlashPromotionServiceImpl implements FlashPromotionService {
+public class PromotionActivityServiceImpl implements PromotionActivityService {
     private static final Integer RESULT_WAITING = 0;
     private static final Integer RESULT_SUCCESS = 1;
     private static final Integer RESULT_FAILED = -1;
@@ -67,7 +93,7 @@ public class FlashPromotionServiceImpl implements FlashPromotionService {
     @Autowired
     private UmsMemberService memberService;
     @Autowired
-    private FlashPromotionOrderSender flashPromotionOrderSender;
+    private PromotionActivityOrderSender promotionActivityOrderSender;
     @Autowired
     private CancelOrderSender cancelOrderSender;
     @Value("${redis.key.orderId}")
@@ -76,69 +102,69 @@ public class FlashPromotionServiceImpl implements FlashPromotionService {
     private String redisDatabase;
 
     @Override
-    public HomeFlashPromotion getCurrentFlashPromotion() {
-        HomeFlashPromotion homeFlashPromotion = new HomeFlashPromotion();
+    public HomePromotionActivity getCurrentPromotionActivity() {
+        HomePromotionActivity promotionActivity = new HomePromotionActivity();
         Date now = new Date();
         SmsFlashPromotion flashPromotion = getFlashPromotion(now);
         if (flashPromotion == null) {
-            return homeFlashPromotion;
+            return promotionActivity;
         }
         SmsFlashPromotionSession session = getFlashPromotionSession(now);
         if (session == null) {
-            return homeFlashPromotion;
+            return promotionActivity;
         }
-        homeFlashPromotion.setFlashPromotionId(flashPromotion.getId());
-        homeFlashPromotion.setFlashPromotionSessionId(session.getId());
-        homeFlashPromotion.setStartTime(session.getStartTime());
-        homeFlashPromotion.setEndTime(session.getEndTime());
-        SmsFlashPromotionSession nextSession = getNextFlashPromotionSession(homeFlashPromotion.getStartTime());
+        promotionActivity.setActivityId(flashPromotion.getId());
+        promotionActivity.setSessionId(session.getId());
+        promotionActivity.setStartTime(session.getStartTime());
+        promotionActivity.setEndTime(session.getEndTime());
+        SmsFlashPromotionSession nextSession = getNextFlashPromotionSession(promotionActivity.getStartTime());
         if (nextSession != null) {
-            homeFlashPromotion.setNextStartTime(nextSession.getStartTime());
-            homeFlashPromotion.setNextEndTime(nextSession.getEndTime());
+            promotionActivity.setNextStartTime(nextSession.getStartTime());
+            promotionActivity.setNextEndTime(nextSession.getEndTime());
         }
-        List<FlashPromotionProduct> productList = homeDao.getFlashProductList(flashPromotion.getId(), session.getId());
-        for (FlashPromotionProduct product : productList) {
-            product.setCurrentStock(getOrLoadFlashStock(product.getRelationId(), product.getFlashPromotionCount()));
+        List<PromotionActivityProduct> productList = homeDao.getPromotionProductList(flashPromotion.getId(), session.getId());
+        for (PromotionActivityProduct product : productList) {
+            product.setCurrentStock(getOrLoadActivityStock(product.getRelationId(), product.getActivityStock()));
         }
-        homeFlashPromotion.setProductList(productList);
-        return homeFlashPromotion;
+        promotionActivity.setProductList(productList);
+        return promotionActivity;
     }
 
     @Override
-    public FlashPromotionOrderResult generateFlashPromotionOrder(FlashPromotionOrderParam orderParam) {
+    public PromotionActivityOrderResult generatePromotionActivityOrder(PromotionActivityOrderParam orderParam) {
         UmsMember member = memberService.getCurrentMember();
         int quantity = orderParam.getQuantity() == null ? 1 : orderParam.getQuantity();
         if (quantity <= 0) {
-            return new FlashPromotionOrderResult(RESULT_FAILED, "invalid purchase quantity", null);
+            return new PromotionActivityOrderResult(RESULT_FAILED, "invalid purchase quantity", null);
         }
         SmsFlashPromotionProductRelation relation = validateRelation(orderParam.getRelationId(), new Date());
         if (relation == null) {
-            return new FlashPromotionOrderResult(RESULT_FAILED, "flash promotion is not active", null);
+            return new PromotionActivityOrderResult(RESULT_FAILED, "promotion activity is not active", null);
         }
         if (relation.getFlashPromotionLimit() != null && quantity > relation.getFlashPromotionLimit()) {
-            return new FlashPromotionOrderResult(RESULT_FAILED, "flash promotion limit exceeded", null);
+            return new PromotionActivityOrderResult(RESULT_FAILED, "promotion activity limit exceeded", null);
         }
         PmsSkuStock skuStock = skuStockMapper.selectByPrimaryKey(orderParam.getProductSkuId());
         if (skuStock == null || !relation.getProductId().equals(skuStock.getProductId())) {
-            return new FlashPromotionOrderResult(RESULT_FAILED, "flash promotion sku not found", null);
+            return new PromotionActivityOrderResult(RESULT_FAILED, "promotion activity sku not found", null);
         }
         UmsMemberReceiveAddress address = memberReceiveAddressMapper.selectByPrimaryKey(orderParam.getMemberReceiveAddressId());
         if (address == null || !member.getId().equals(address.getMemberId())) {
-            return new FlashPromotionOrderResult(RESULT_FAILED, "shipping address not found", null);
+            return new PromotionActivityOrderResult(RESULT_FAILED, "shipping address not found", null);
         }
-        getOrLoadFlashStock(relation.getId(), relation.getFlashPromotionCount());
-        Long luaResult = executeSeckillLua(member.getId(), relation.getId(), quantity);
+        getOrLoadActivityStock(relation.getId(), relation.getFlashPromotionCount());
+        Long luaResult = executeLua(member.getId(), relation.getId(), quantity);
         if (luaResult == null) {
-            return new FlashPromotionOrderResult(RESULT_FAILED, "flash promotion request failed", null);
+            return new PromotionActivityOrderResult(RESULT_FAILED, "promotion activity request failed", null);
         }
         if (luaResult == -1L) {
-            return new FlashPromotionOrderResult(RESULT_FAILED, "flash promotion stock not enough", null);
+            return new PromotionActivityOrderResult(RESULT_FAILED, "promotion activity stock not enough", null);
         }
         if (luaResult == -2L) {
-            return new FlashPromotionOrderResult(RESULT_FAILED, "duplicate flash promotion request", null);
+            return new PromotionActivityOrderResult(RESULT_FAILED, "duplicate promotion activity request", null);
         }
-        redisService.set(FlashPromotionCacheKey.resultKey(member.getId(), relation.getId()), RESULT_WAITING_VALUE, USER_LOCK_EXPIRE_SECONDS);
-        FlashPromotionOrderMessage message = new FlashPromotionOrderMessage();
+        redisService.set(PromotionActivityCacheKey.resultKey(member.getId(), relation.getId()), RESULT_WAITING_VALUE, USER_LOCK_EXPIRE_SECONDS);
+        PromotionActivityOrderMessage message = new PromotionActivityOrderMessage();
         message.setMemberId(member.getId());
         message.setMemberUsername(member.getUsername());
         message.setRelationId(relation.getId());
@@ -147,42 +173,42 @@ public class FlashPromotionServiceImpl implements FlashPromotionService {
         message.setPayType(orderParam.getPayType() == null ? 1 : orderParam.getPayType());
         message.setQuantity(quantity);
         try {
-            flashPromotionOrderSender.sendMessage(message);
-            return new FlashPromotionOrderResult(RESULT_WAITING, "flash promotion request queued", null);
+            promotionActivityOrderSender.sendMessage(message);
+            return new PromotionActivityOrderResult(RESULT_WAITING, "promotion activity request queued", null);
         } catch (Exception ex) {
-            compensateFlashStock(member.getId(), relation.getId(), quantity, "flash promotion order submit failed");
-            return new FlashPromotionOrderResult(RESULT_FAILED, "flash promotion order submit failed", null);
+            compensateActivityStock(member.getId(), relation.getId(), quantity, "promotion activity order submit failed");
+            return new PromotionActivityOrderResult(RESULT_FAILED, "promotion activity order submit failed", null);
         }
     }
 
     @Override
-    public FlashPromotionOrderResult getFlashPromotionOrderResult(Long relationId) {
+    public PromotionActivityOrderResult getPromotionActivityOrderResult(Long relationId) {
         UmsMember member = memberService.getCurrentMember();
-        Object cacheObject = redisService.get(FlashPromotionCacheKey.resultKey(member.getId(), relationId));
+        Object cacheObject = redisService.get(PromotionActivityCacheKey.resultKey(member.getId(), relationId));
         if (cacheObject == null) {
-            OmsOrder order = getFlashPromotionOrder(member.getId(), relationId);
+            OmsOrder order = getPromotionActivityOrder(member.getId(), relationId);
             if (order == null) {
-                return new FlashPromotionOrderResult(RESULT_NOT_FOUND, "no flash promotion record", null);
+                return new PromotionActivityOrderResult(RESULT_NOT_FOUND, "no promotion activity record", null);
             }
-            return new FlashPromotionOrderResult(RESULT_SUCCESS, "flash promotion order created", order.getId());
+            return new PromotionActivityOrderResult(RESULT_SUCCESS, "promotion activity order created", order.getId());
         }
         String cacheValue = cacheObject.toString();
         if (RESULT_WAITING_VALUE.equals(cacheValue)) {
-            return new FlashPromotionOrderResult(RESULT_WAITING, "flash promotion request queued", null);
+            return new PromotionActivityOrderResult(RESULT_WAITING, "promotion activity request queued", null);
         }
         if (cacheValue.startsWith(RESULT_PREFIX_SUCCESS)) {
-            return new FlashPromotionOrderResult(RESULT_SUCCESS, "flash promotion order created", Long.valueOf(cacheValue.substring(RESULT_PREFIX_SUCCESS.length())));
+            return new PromotionActivityOrderResult(RESULT_SUCCESS, "promotion activity order created", Long.valueOf(cacheValue.substring(RESULT_PREFIX_SUCCESS.length())));
         }
         if (cacheValue.startsWith(RESULT_PREFIX_FAILED)) {
-            return new FlashPromotionOrderResult(RESULT_FAILED, cacheValue.substring(RESULT_PREFIX_FAILED.length()), null);
+            return new PromotionActivityOrderResult(RESULT_FAILED, cacheValue.substring(RESULT_PREFIX_FAILED.length()), null);
         }
-        return new FlashPromotionOrderResult(RESULT_NOT_FOUND, "no flash promotion record", null);
+        return new PromotionActivityOrderResult(RESULT_NOT_FOUND, "no promotion activity record", null);
     }
 
     @Override
     @Transactional
-    public Long createFlashPromotionOrder(FlashPromotionOrderMessage message) {
-        OmsOrder existedOrder = getFlashPromotionOrder(message.getMemberId(), message.getRelationId());
+    public Long createPromotionActivityOrder(PromotionActivityOrderMessage message) {
+        OmsOrder existedOrder = getPromotionActivityOrder(message.getMemberId(), message.getRelationId());
         if (existedOrder != null) {
             cacheSuccessResult(message.getMemberId(), message.getRelationId(), existedOrder.getId());
             return existedOrder.getId();
@@ -192,25 +218,25 @@ public class FlashPromotionServiceImpl implements FlashPromotionService {
         PmsSkuStock skuStock = skuStockMapper.selectByPrimaryKey(message.getProductSkuId());
         UmsMemberReceiveAddress address = memberReceiveAddressMapper.selectByPrimaryKey(message.getMemberReceiveAddressId());
         if (relation == null || product == null || skuStock == null || address == null) {
-            compensateFlashStock(message.getMemberId(), message.getRelationId(), message.getQuantity(), "flash promotion order payload is incomplete");
-            throw new ApiException("flash promotion order payload is incomplete");
+            compensateActivityStock(message.getMemberId(), message.getRelationId(), message.getQuantity(), "promotion activity order payload is incomplete");
+            throw new ApiException("promotion activity order payload is incomplete");
         }
         if (!product.getId().equals(skuStock.getProductId())) {
-            compensateFlashStock(message.getMemberId(), message.getRelationId(), message.getQuantity(), "flash promotion sku does not match product");
-            throw new ApiException("flash promotion sku does not match product");
+            compensateActivityStock(message.getMemberId(), message.getRelationId(), message.getQuantity(), "promotion activity sku does not match product");
+            throw new ApiException("promotion activity sku does not match product");
         }
         int availableStock = (skuStock.getStock() == null ? 0 : skuStock.getStock()) - (skuStock.getLockStock() == null ? 0 : skuStock.getLockStock());
         if (availableStock < message.getQuantity()) {
-            compensateFlashStock(message.getMemberId(), message.getRelationId(), message.getQuantity(), "database stock not enough");
+            compensateActivityStock(message.getMemberId(), message.getRelationId(), message.getQuantity(), "database stock not enough");
             throw new ApiException("database stock not enough");
         }
         skuStock.setLockStock((skuStock.getLockStock() == null ? 0 : skuStock.getLockStock()) + message.getQuantity());
         skuStockMapper.updateByPrimaryKeySelective(skuStock);
 
-        BigDecimal flashPrice = relation.getFlashPromotionPrice();
-        BigDecimal totalAmount = flashPrice.multiply(BigDecimal.valueOf(message.getQuantity())).setScale(2, RoundingMode.HALF_EVEN);
-        BigDecimal originPrice = skuStock.getPrice() == null ? flashPrice : skuStock.getPrice();
-        BigDecimal promotionAmount = originPrice.subtract(flashPrice).max(BigDecimal.ZERO)
+        BigDecimal activityPrice = relation.getFlashPromotionPrice();
+        BigDecimal totalAmount = activityPrice.multiply(BigDecimal.valueOf(message.getQuantity())).setScale(2, RoundingMode.HALF_EVEN);
+        BigDecimal originPrice = skuStock.getPrice() == null ? activityPrice : skuStock.getPrice();
+        BigDecimal promotionAmount = originPrice.subtract(activityPrice).max(BigDecimal.ZERO)
                 .multiply(BigDecimal.valueOf(message.getQuantity())).setScale(2, RoundingMode.HALF_EVEN);
 
         OmsOrder order = new OmsOrder();
@@ -228,7 +254,7 @@ public class FlashPromotionServiceImpl implements FlashPromotionService {
         order.setIntegrationAmount(BigDecimal.ZERO);
         order.setCouponAmount(BigDecimal.ZERO);
         order.setDiscountAmount(BigDecimal.ZERO);
-        order.setPromotionInfo(FlashPromotionCacheKey.orderMark(message.getRelationId()));
+        order.setPromotionInfo(PromotionActivityCacheKey.orderMark(message.getRelationId()));
         order.setReceiverName(address.getName());
         order.setReceiverPhone(address.getPhoneNumber());
         order.setReceiverPostCode(address.getPostCode());
@@ -241,7 +267,7 @@ public class FlashPromotionServiceImpl implements FlashPromotionService {
         order.setIntegration(0);
         order.setGrowth(0);
         order.setOrderSn(generateOrderSn(order));
-        order.setNote("flash promotion order");
+        order.setNote("promotion activity order");
         List<OmsOrderSetting> orderSettings = orderSettingMapper.selectByExample(new OmsOrderSettingExample());
         if (!CollectionUtils.isEmpty(orderSettings)) {
             order.setAutoConfirmDay(orderSettings.get(0).getConfirmOvertime());
@@ -256,16 +282,16 @@ public class FlashPromotionServiceImpl implements FlashPromotionService {
         orderItem.setProductName(product.getName());
         orderItem.setProductBrand(product.getBrandName());
         orderItem.setProductSn(product.getProductSn());
-        orderItem.setProductPrice(flashPrice);
+        orderItem.setProductPrice(activityPrice);
         orderItem.setProductQuantity(message.getQuantity());
         orderItem.setProductSkuId(skuStock.getId());
         orderItem.setProductSkuCode(skuStock.getSkuCode());
         orderItem.setProductCategoryId(product.getProductCategoryId());
-        orderItem.setPromotionName("flashPromotion:" + message.getRelationId());
-        orderItem.setPromotionAmount(originPrice.subtract(flashPrice).max(BigDecimal.ZERO));
+        orderItem.setPromotionName("promotionActivity:" + message.getRelationId());
+        orderItem.setPromotionAmount(originPrice.subtract(activityPrice).max(BigDecimal.ZERO));
         orderItem.setCouponAmount(BigDecimal.ZERO);
         orderItem.setIntegrationAmount(BigDecimal.ZERO);
-        orderItem.setRealAmount(flashPrice);
+        orderItem.setRealAmount(activityPrice);
         orderItem.setGiftIntegration(0);
         orderItem.setGiftGrowth(0);
         orderItem.setProductAttr(skuStock.getSpData());
@@ -277,11 +303,11 @@ public class FlashPromotionServiceImpl implements FlashPromotionService {
     }
 
     @Override
-    public void cancelFlashPromotionOrder(OmsOrder order) {
+    public void cancelPromotionActivityOrder(OmsOrder order) {
         if (order == null || order.getOrderType() == null || order.getOrderType() != 1) {
             return;
         }
-        Long relationId = FlashPromotionCacheKey.parseRelationId(order.getPromotionInfo());
+        Long relationId = PromotionActivityCacheKey.parseRelationId(order.getPromotionInfo());
         if (relationId == null) {
             return;
         }
@@ -292,7 +318,7 @@ public class FlashPromotionServiceImpl implements FlashPromotionService {
         for (OmsOrderItem orderItem : orderItems) {
             quantity += orderItem.getProductQuantity();
         }
-        compensateFlashStock(order.getMemberId(), relationId, quantity, "flash promotion order closed");
+        compensateActivityStock(order.getMemberId(), relationId, quantity, "promotion activity order closed");
     }
 
     private void sendDelayMessageCancelOrder(Long orderId) {
@@ -317,12 +343,12 @@ public class FlashPromotionServiceImpl implements FlashPromotionService {
         return sb.toString();
     }
 
-    private OmsOrder getFlashPromotionOrder(Long memberId, Long relationId) {
+    private OmsOrder getPromotionActivityOrder(Long memberId, Long relationId) {
         OmsOrderExample example = new OmsOrderExample();
         example.createCriteria()
                 .andMemberIdEqualTo(memberId)
                 .andOrderTypeEqualTo(1)
-                .andPromotionInfoEqualTo(FlashPromotionCacheKey.orderMark(relationId))
+                .andPromotionInfoEqualTo(PromotionActivityCacheKey.orderMark(relationId))
                 .andDeleteStatusEqualTo(0);
         List<OmsOrder> orderList = orderMapper.selectByExample(example);
         if (CollectionUtils.isEmpty(orderList)) {
@@ -348,17 +374,17 @@ public class FlashPromotionServiceImpl implements FlashPromotionService {
         return activeDate && activeTime ? relation : null;
     }
 
-    private Integer getOrLoadFlashStock(Long relationId, Integer relationStock) {
+    private Integer getOrLoadActivityStock(Long relationId, Integer relationStock) {
         Integer safeStock = relationStock == null ? 0 : relationStock;
-        Object cacheValue = redisService.get(FlashPromotionCacheKey.stockKey(relationId));
+        Object cacheValue = redisService.get(PromotionActivityCacheKey.stockKey(relationId));
         if (cacheValue == null) {
-            redisService.set(FlashPromotionCacheKey.stockKey(relationId), safeStock);
+            redisService.set(PromotionActivityCacheKey.stockKey(relationId), safeStock);
             return safeStock;
         }
         return Integer.parseInt(cacheValue.toString());
     }
 
-    private Long executeSeckillLua(Long memberId, Long relationId, Integer quantity) {
+    private Long executeLua(Long memberId, Long relationId, Integer quantity) {
         DefaultRedisScript<Long> redisScript = new DefaultRedisScript<>();
         redisScript.setResultType(Long.class);
         redisScript.setScriptText("""
@@ -376,7 +402,7 @@ public class FlashPromotionServiceImpl implements FlashPromotionService {
                 """);
         return redisTemplate.execute(
                 redisScript,
-                List.of(FlashPromotionCacheKey.stockKey(relationId), FlashPromotionCacheKey.userKey(memberId, relationId)),
+                List.of(PromotionActivityCacheKey.stockKey(relationId), PromotionActivityCacheKey.userKey(memberId, relationId)),
                 quantity,
                 "LOCKED",
                 USER_LOCK_EXPIRE_SECONDS
@@ -384,15 +410,15 @@ public class FlashPromotionServiceImpl implements FlashPromotionService {
     }
 
     private void cacheSuccessResult(Long memberId, Long relationId, Long orderId) {
-        redisService.set(FlashPromotionCacheKey.resultKey(memberId, relationId), RESULT_PREFIX_SUCCESS + orderId, USER_LOCK_EXPIRE_SECONDS);
+        redisService.set(PromotionActivityCacheKey.resultKey(memberId, relationId), RESULT_PREFIX_SUCCESS + orderId, USER_LOCK_EXPIRE_SECONDS);
     }
 
-    private void compensateFlashStock(Long memberId, Long relationId, Integer quantity, String reason) {
+    private void compensateActivityStock(Long memberId, Long relationId, Integer quantity, String reason) {
         if (quantity != null && quantity > 0) {
-            redisService.incr(FlashPromotionCacheKey.stockKey(relationId), quantity);
+            redisService.incr(PromotionActivityCacheKey.stockKey(relationId), quantity);
         }
-        redisService.del(FlashPromotionCacheKey.userKey(memberId, relationId));
-        redisService.set(FlashPromotionCacheKey.resultKey(memberId, relationId), RESULT_PREFIX_FAILED + reason, USER_LOCK_EXPIRE_SECONDS);
+        redisService.del(PromotionActivityCacheKey.userKey(memberId, relationId));
+        redisService.set(PromotionActivityCacheKey.resultKey(memberId, relationId), RESULT_PREFIX_FAILED + reason, USER_LOCK_EXPIRE_SECONDS);
     }
 
     private SmsFlashPromotionSession getNextFlashPromotionSession(Date date) {

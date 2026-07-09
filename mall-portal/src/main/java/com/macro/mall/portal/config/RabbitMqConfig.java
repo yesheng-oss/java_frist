@@ -1,13 +1,17 @@
 package com.macro.mall.portal.config;
 
 import com.macro.mall.portal.domain.QueueEnum;
-import org.springframework.amqp.core.*;
+import org.springframework.amqp.core.Binding;
+import org.springframework.amqp.core.BindingBuilder;
+import org.springframework.amqp.core.DirectExchange;
+import org.springframework.amqp.core.ExchangeBuilder;
+import org.springframework.amqp.core.Queue;
+import org.springframework.amqp.core.QueueBuilder;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /**
- * 消息队列相关配置
- * Created by macro on 2018/9/14.
+ * Message queue configuration.
  */
 @Configuration
 public class RabbitMqConfig {
@@ -23,8 +27,8 @@ public class RabbitMqConfig {
     }
 
     @Bean
-    DirectExchange flashPromotionDirect() {
-        return ExchangeBuilder.directExchange(QueueEnum.QUEUE_FLASH_PROMOTION_ORDER.getExchange()).durable(true).build();
+    DirectExchange promotionActivityDirect() {
+        return ExchangeBuilder.directExchange(QueueEnum.QUEUE_PROMOTION_ACTIVITY_ORDER.getExchange()).durable(true).build();
     }
 
     @Bean
@@ -42,8 +46,8 @@ public class RabbitMqConfig {
     }
 
     @Bean
-    public Queue flashPromotionQueue() {
-        return new Queue(QueueEnum.QUEUE_FLASH_PROMOTION_ORDER.getName());
+    public Queue promotionActivityQueue() {
+        return new Queue(QueueEnum.QUEUE_PROMOTION_ACTIVITY_ORDER.getName());
     }
 
     @Bean
@@ -57,7 +61,7 @@ public class RabbitMqConfig {
     }
 
     @Bean
-    Binding flashPromotionBinding(DirectExchange flashPromotionDirect, Queue flashPromotionQueue) {
-        return BindingBuilder.bind(flashPromotionQueue).to(flashPromotionDirect).with(QueueEnum.QUEUE_FLASH_PROMOTION_ORDER.getRouteKey());
+    Binding promotionActivityBinding(DirectExchange promotionActivityDirect, Queue promotionActivityQueue) {
+        return BindingBuilder.bind(promotionActivityQueue).to(promotionActivityDirect).with(QueueEnum.QUEUE_PROMOTION_ACTIVITY_ORDER.getRouteKey());
     }
 }

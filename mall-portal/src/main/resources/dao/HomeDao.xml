@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.macro.mall.portal.dao.HomeDao">
-    <resultMap id="flashPromotionProduct" type="com.macro.mall.portal.domain.FlashPromotionProduct"
+    <resultMap id="promotionActivityProduct" type="com.macro.mall.portal.domain.PromotionActivityProduct"
                extends="com.macro.mall.mapper.PmsProductMapper.BaseResultMap">
         <result column="relation_id" property="relationId"/>
-        <result column="flash_promotion_id" property="flashPromotionId"/>
-        <result column="flash_promotion_session_id" property="flashPromotionSessionId"/>
-        <result column="flash_promotion_price" property="flashPromotionPrice"/>
-        <result column="flash_promotion_count" property="flashPromotionCount"/>
-        <result column="flash_promotion_limit" property="flashPromotionLimit"/>
+        <result column="flash_promotion_id" property="activityId"/>
+        <result column="flash_promotion_session_id" property="sessionId"/>
+        <result column="flash_promotion_price" property="activityPrice"/>
+        <result column="flash_promotion_count" property="activityStock"/>
+        <result column="flash_promotion_limit" property="purchaseLimit"/>
     </resultMap>
 
     <select id="getRecommendBrandList" resultMap="com.macro.mall.mapper.PmsBrandMapper.BaseResultMap">
@@ -24,7 +24,7 @@
         LIMIT #{offset}, #{limit}
     </select>
 
-    <select id="getFlashProductList" resultMap="flashPromotionProduct">
+    <select id="getPromotionProductList" resultMap="promotionActivityProduct">
         SELECT
             pr.id AS relation_id,
             pr.flash_promotion_id,
@@ -37,7 +37,7 @@
             sms_flash_promotion_product_relation pr
             LEFT JOIN pms_product p ON pr.product_id = p.id
         WHERE
-            pr.flash_promotion_id = #{flashPromotionId}
+            pr.flash_promotion_id = #{activityId}
             AND pr.flash_promotion_session_id = #{sessionId}
     </select>
 

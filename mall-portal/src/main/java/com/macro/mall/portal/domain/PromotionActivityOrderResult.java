@@ -7,13 +7,13 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 /**
- * Flash promotion order result.
+ * Promotion activity order result.
  */
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class FlashPromotionOrderResult {
+public class PromotionActivityOrderResult {
     @Schema(title = "status")
     private Integer status;
 

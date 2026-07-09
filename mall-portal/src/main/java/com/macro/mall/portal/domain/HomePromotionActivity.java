@@ -8,16 +8,16 @@ import java.util.Date;
 import java.util.List;
 
 /**
- * Flash promotion session model for home page.
+ * Home page promotion activity summary.
  */
 @Getter
 @Setter
-public class HomeFlashPromotion {
-    @Schema(title = "flashPromotionId")
-    private Long flashPromotionId;
+public class HomePromotionActivity {
+    @Schema(title = "activityId")
+    private Long activityId;
 
-    @Schema(title = "flashPromotionSessionId")
-    private Long flashPromotionSessionId;
+    @Schema(title = "sessionId")
+    private Long sessionId;
 
     @Schema(title = "startTime")
     private Date startTime;
@@ -32,5 +32,5 @@ public class HomeFlashPromotion {
     private Date nextEndTime;
 
     @Schema(title = "productList")
-    private List<FlashPromotionProduct> productList;
+    private List<PromotionActivityProduct> productList;
 }

@@ -22,7 +22,7 @@ public class HomeContentResult {
     @Schema(title = "推荐品牌")
     private List<PmsBrand> brandList;
     @Schema(title = "当前秒杀场次")
-    private HomeFlashPromotion homeFlashPromotion;
+    private HomePromotionActivity homePromotionActivity;
     @Schema(title = "新品推荐")
     private List<PmsProduct> newProductList;
     @Schema(title = "人气推荐")
