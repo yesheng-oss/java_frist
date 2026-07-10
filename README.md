@@ -1,214 +1,175 @@
-# mall
+# mall-flash-promotion
 
-<p>
-  <a href="#公众号"><img src="http://macro-oss.oss-cn-shenzhen.aliyuncs.com/mall/badge/%E5%85%AC%E4%BC%97%E5%8F%B7-macrozheng-blue.svg" alt="公众号"></a>
-  <a href="#公众号"><img src="http://macro-oss.oss-cn-shenzhen.aliyuncs.com/mall/badge/%E4%BA%A4%E6%B5%81-%E5%BE%AE%E4%BF%A1%E7%BE%A4-2BA245.svg" alt="交流"></a>
-  <a href="https://github.com/macrozheng/mall-learning"><img src="http://macro-oss.oss-cn-shenzhen.aliyuncs.com/mall/badge/%E5%AD%A6%E4%B9%A0%E6%95%99%E7%A8%8B-mall--learning-green.svg" alt="学习教程"></a>
-  <a href="https://github.com/macrozheng/mall-swarm"><img src="http://macro-oss.oss-cn-shenzhen.aliyuncs.com/mall/badge/Cloud%E7%89%88%E6%9C%AC-mall--swarm-brightgreen.svg" alt="SpringCloud版本"></a>
-  <a href="https://github.com/macrozheng/mall-admin-web"><img src="https://macro-oss.oss-cn-shenzhen.aliyuncs.com/mall/badge/%E5%90%8E%E5%8F%B0%E7%AE%A1%E7%90%86%E7%B3%BB%E7%BB%9F-mall--admin--web-green.svg" alt="后台管理系统"></a>
-  <a href="https://github.com/macrozheng/mall-app-web"><img src="https://macro-oss.oss-cn-shenzhen.aliyuncs.com/mall/badge/%E5%89%8D%E5%8F%B0%E5%95%86%E5%9F%8E%E9%A1%B9%E7%9B%AE-mall--app--web-green.svg" alt="前台商城项目"></a>
-  <a href="https://gitee.com/macrozheng/mall"><img src="http://macro-oss.oss-cn-shenzhen.aliyuncs.com/mall/badge/%E7%A0%81%E4%BA%91-%E9%A1%B9%E7%9B%AE%E5%9C%B0%E5%9D%80-orange.svg" alt="码云"></a>
-</p>
+## 项目简介
 
-## 友情提示
+`mall-flash-promotion` 是一个基于 Spring Boot 的电商商城后端项目，围绕促销与秒杀场景进行了完整实现，包含后台管理、前台商城、商品搜索、订单中心和权限认证等核心模块。
 
-> 1. **快速体验项目**：[在线访问地址](https://www.macrozheng.com/admin/index.html) 。
-> 2. **全套学习教程**：[《mall学习教程》](https://www.macrozheng.com) 。
-> 3. **视频教程**：[《mall视频教程》](https://www.macrozheng.com/mall/catalog/mall_video.html) 。
-> 4. **微服务版本**：基于Spring Cloud Alibaba的项目：[mall-swarm](https://github.com/macrozheng/mall-swarm) 。
-> 5. **分支说明**：`master`分支基于Spring Boot 3.5+JDK 17，`dev-v2`分支基于Spring Boot 2.7+JDK 8。
+项目主要覆盖以下业务能力：
 
-## 前言
+- 商品管理：支持商品、分类、品牌、库存等基础数据管理
+- 商城首页：支持广告位、新品推荐、热门商品、专题内容等展示能力
+- 商品搜索：基于 Elasticsearch 实现商品检索、筛选和相关推荐
+- 购物车与下单：支持购物车结算、订单创建、优惠券抵扣、积分抵扣等流程
+- 秒杀促销：支持秒杀活动、秒杀场次、秒杀商品管理与前台秒杀下单
+- 订单处理：支持订单支付、超时取消、状态流转等核心交易流程
+- 权限认证：基于 Spring Security 和 JWT 实现后台及前台接口认证授权
 
-`mall`项目致力于打造一个完整的电商系统，采用现阶段主流技术实现。
+项目整体采用分层模块化设计，适合作为电商系统、促销系统、秒杀系统的学习和二次开发基础工程。
 
-## 项目文档
+## 项目结构
 
-文档地址：[https://www.macrozheng.com](https://www.macrozheng.com)
-
-## 项目介绍
-
-`mall`项目是一套电商系统，包括前台商城系统及后台管理系统，基于SpringBoot+MyBatis实现，采用Docker容器化部署。前台商城系统包含首页门户、商品推荐、商品搜索、商品展示、购物车、订单流程、会员中心、客户服务、帮助中心等模块。后台管理系统包含商品管理、订单管理、会员管理、促销管理、运营管理、内容管理、统计报表、财务管理、权限管理、设置等模块。
-
-### 项目演示
-
-#### 后台管理系统
-
-前端项目`mall-admin-web`地址：https://github.com/macrozheng/mall-admin-web
-
-项目演示地址： [https://www.macrozheng.com/admin/index.html](https://www.macrozheng.com/admin/index.html)  
-
-![后台管理系统功能演示](./document/resource/mall_admin_show.png)
-
-#### 前台商城系统
-
-前端项目`mall-app-web`地址：https://github.com/macrozheng/mall-app-web
-
-项目演示地址（将浏览器切换为手机模式效果更佳）：[https://www.macrozheng.com/app/](https://www.macrozheng.com/app/)
-
-![前台商城系统功能演示](./document/resource/re_mall_app_show.jpg)
-
-### 组织结构
-
-```
-mall
-├── mall-common -- 工具类及通用代码
-├── mall-mbg -- MyBatisGenerator生成的数据库操作代码
-├── mall-security -- SpringSecurity封装公用模块
-├── mall-admin -- 后台商城管理系统接口
-├── mall-search -- 基于Elasticsearch的商品搜索系统
-├── mall-portal -- 前台商城系统接口
-└── mall-demo -- 框架搭建时的测试代码
+```text
+mall-flash-promotion
+├── mall-common    -- 公共工具类与通用代码
+├── mall-mbg       -- MyBatis Generator 生成代码
+├── mall-security  -- Spring Security 公共安全模块
+├── mall-admin     -- 后台管理系统接口
+├── mall-search    -- 商品搜索服务
+├── mall-portal    -- 前台商城系统接口
+├── mall-demo      -- 示例与测试代码
+└── document       -- 数据库、部署、架构、接口调试等文档
 ```
 
-### 技术选型
+## 技术栈
 
-#### 后端技术
+- 后端框架：Spring Boot
+- 数据访问：MyBatis
+- 数据库：MySQL
+- 缓存：Redis
+- 消息队列：RabbitMQ
+- 搜索引擎：Elasticsearch
+- 安全认证：Spring Security、JWT
+- 对象存储：OSS、MinIO
+- 文档工具：SpringDoc
+- 容器部署：Docker、Docker Compose
 
-| 技术                 | 说明                | 官网                                           |
-| -------------------- | ------------------- | ---------------------------------------------- |
-| SpringBoot           | Web应用开发框架      | https://spring.io/projects/spring-boot         |
-| SpringSecurity       | 认证和授权框架      | https://spring.io/projects/spring-security     |
-| MyBatis              | ORM框架             | http://www.mybatis.org/mybatis-3/zh/index.html |
-| MyBatisGenerator     | 数据层代码生成器     | http://www.mybatis.org/generator/index.html    |
-| Elasticsearch        | 搜索引擎            | https://github.com/elastic/elasticsearch       |
-| RabbitMQ             | 消息队列            | https://www.rabbitmq.com/                      |
-| Redis                | 内存数据存储         | https://redis.io/                              |
-| MongoDB              | NoSql数据库         | https://www.mongodb.com                        |
-| LogStash             | 日志收集工具        | https://github.com/elastic/logstash            |
-| Kibana               | 日志可视化查看工具  | https://github.com/elastic/kibana              |
-| Nginx                | 静态资源服务器      | https://www.nginx.com/                         |
-| Docker               | 应用容器引擎        | https://www.docker.com                         |
-| Jenkins              | 自动化部署工具      | https://github.com/jenkinsci/jenkins           |
-| Druid                | 数据库连接池        | https://github.com/alibaba/druid               |
-| OSS                  | 对象存储            | https://github.com/aliyun/aliyun-oss-java-sdk  |
-| MinIO                | 对象存储            | https://github.com/minio/minio                 |
-| JWT                  | JWT登录支持         | https://github.com/jwtk/jjwt                   |
-| Lombok               | Java语言增强库      | https://github.com/rzwitserloot/lombok         |
-| Hutool               | Java工具类库        | https://github.com/looly/hutool                |
-| PageHelper           | MyBatis物理分页插件 | http://git.oschina.net/free/Mybatis_PageHelper |
-| SpringDoc            | API文档生成工具      | https://github.com/springdoc/springdoc-openapi |
-| Hibernator-Validator | 验证框架            | http://hibernate.org/validator                 |
+## 快速上手
 
-#### 前端技术
+### 1. 准备环境
 
-| 技术       | 说明                  | 官网                                   |
-| ---------- | --------------------- | -------------------------------------- |
-| Vue        | 前端框架              | https://vuejs.org/                     |
-| Vue-router | 路由框架              | https://router.vuejs.org/              |
-| Vuex       | 全局状态管理框架      | https://vuex.vuejs.org/                |
-| Element    | 前端UI框架            | https://element.eleme.io               |
-| Axios      | 前端HTTP框架          | https://github.com/axios/axios         |
-| v-charts   | 基于Echarts的图表框架 | https://v-charts.js.org/               |
-| Js-cookie  | cookie管理工具        | https://github.com/js-cookie/js-cookie |
-| nprogress  | 进度条控件            | https://github.com/rstacruz/nprogress  |
+建议提前安装以下基础环境：
 
-#### 移动端技术
+- JDK 17
+- MySQL 5.7
+- Redis 7.0
 
-| 技术         | 说明             | 官网                                    |
-| ------------ | ---------------- | --------------------------------------- |
-| Vue          | 核心前端框架     | https://vuejs.org                       |
-| Vuex         | 全局状态管理框架 | https://vuex.vuejs.org                  |
-| uni-app      | 移动端前端框架   | https://uniapp.dcloud.io                |
-| mix-mall     | 电商项目模板     | https://ext.dcloud.net.cn/plugin?id=200 |
-| luch-request | HTTP请求框架     | https://github.com/lei-mu/luch-request  |
+如果你需要完整体验搜索、消息队列与文件存储相关功能，可以继续准备：
 
-#### 架构图
+- RabbitMQ 3.10.5
+- Elasticsearch 7.17.3
+- MongoDB 5.0
+- MinIO
 
-##### 系统架构图
+### 2. 初始化数据库
 
-![系统架构图](./document/resource/re_mall_system_arch.jpg)
+执行项目提供的 SQL 脚本，初始化商城基础数据：
 
-##### 业务架构图
+```text
+document/sql/mall.sql
+```
 
-![业务架构图](./document/resource/re_mall_business_arch.jpg)
+初始化完成后，确认 MySQL 中已经生成商城相关表结构和测试数据。
 
-#### 模块介绍
+### 3. 修改配置文件
 
-##### 后台管理系统 `mall-admin`
+根据本地环境修改各模块中的配置文件，重点确认以下内容：
 
-- 商品管理：[功能结构图-商品.jpg](document/resource/mind_product.jpg)
-- 订单管理：[功能结构图-订单.jpg](document/resource/mind_order.jpg)
-- 促销管理：[功能结构图-促销.jpg](document/resource/mind_sale.jpg)
-- 内容管理：[功能结构图-内容.jpg](document/resource/mind_content.jpg)
-- 用户管理：[功能结构图-用户.jpg](document/resource/mind_member.jpg)
+- MySQL 连接地址、用户名、密码
+- Redis 连接地址和端口
+- RabbitMQ 连接配置
+- Elasticsearch 连接配置
+- JWT 密钥与过期时间
+- OSS 或 MinIO 配置
 
-##### 前台商城系统 `mall-portal`
+常用配置文件位置：
 
-[功能结构图-前台.jpg](document/resource/mind_portal.jpg)
+```text
+mall-admin/src/main/resources/application.yml
+mall-admin/src/main/resources/application-dev.yml
+mall-portal/src/main/resources/application.yml
+mall-search/src/main/resources/application.yml
+```
 
-#### 开发进度
+### 4. 启动顺序
 
-![项目开发进度图](./document/resource/re_mall_dev_flow.jpg)
+建议按下面顺序启动依赖和服务：
 
-## 环境搭建
+1. 启动 MySQL
+2. 启动 Redis
+3. 启动 RabbitMQ
+4. 启动 Elasticsearch
+5. 启动 `mall-admin`
+6. 启动 `mall-portal`
+7. 启动 `mall-search`
 
-### 开发工具
+如果你只是想先跑通后台基础功能，可以最小化启动：
 
-| 工具          | 说明                | 官网                                            |
-| ------------- | ------------------- | ----------------------------------------------- |
-| IDEA          | 开发IDE             | https://www.jetbrains.com/idea/download         |
-| RedisDesktop  | redis客户端连接工具 | https://github.com/qishibo/AnotherRedisDesktopManager  |
-| Robomongo     | mongo客户端连接工具 | https://robomongo.org/download                  |
-| SwitchHosts   | 本地host管理        | https://oldj.github.io/SwitchHosts/             |
-| X-shell       | Linux远程连接工具   | http://www.netsarang.com/download/software.html |
-| Navicat       | 数据库连接工具      | http://www.formysql.com/xiazai.html             |
-| PowerDesigner | 数据库设计工具      | http://powerdesigner.de/                        |
-| Axure         | 原型设计工具        | https://www.axure.com/                          |
-| MindMaster    | 思维导图设计工具    | http://www.edrawsoft.cn/mindmaster              |
-| ScreenToGif   | gif录制工具         | https://www.screentogif.com/                    |
-| ProcessOn     | 流程图绘制工具      | https://www.processon.com/                      |
-| PicPick       | 图片处理工具        | https://picpick.app/zh/                         |
-| Snipaste      | 屏幕截图工具        | https://www.snipaste.com/                       |
-| Postman       | API接口调试工具      | https://www.postman.com/                        |
-| Typora        | Markdown编辑器      | https://typora.io/                              |
+1. MySQL
+2. Redis
+3. `mall-admin`
 
-### 开发环境
+### 5. 启动项目模块
 
-| 工具          | 版本号 | 下载                                                         |
-| ------------- | ------ | ------------------------------------------------------------ |
-| JDK           | 17     | https://www.oracle.com/java/technologies/javase/jdk17-archive-downloads.html |
-| MySQL         | 5.7    | https://www.mysql.com/                                       |
-| Redis         | 7.0    | https://redis.io/download                                    |
-| MongoDB       | 5.0    | https://www.mongodb.com/download-center                      |
-| RabbitMQ      | 3.10.5 | http://www.rabbitmq.com/download.html                        |
-| Nginx         | 1.22   | http://nginx.org/en/download.html                            |
-| Elasticsearch | 7.17.3 | https://www.elastic.co/downloads/elasticsearch               |
-| Logstash      | 7.17.3 | https://www.elastic.co/cn/downloads/logstash                 |
-| Kibana        | 7.17.3 | https://www.elastic.co/cn/downloads/kibana                   |
+项目是 Maven 多模块工程，可以分别运行以下启动类：
 
-### 搭建步骤
+```text
+mall-admin/src/main/java/com/macro/mall/MallAdminApplication.java
+mall-portal/src/main/java/com/macro/mall/portal/MallPortalApplication.java
+mall-search/src/main/java/com/macro/mall/search/MallSearchApplication.java
+```
 
-> Windows环境部署
+在 IDEA 中直接运行对应 `Application` 类即可。
 
-- Windows环境搭建请参考：[mall在Windows环境下的部署](https://www.macrozheng.com/mall/deploy/mall_deploy_windows.html);
-- 注意：如果只启动`mall-admin`模块，仅需安装MySQL、Redis即可;
-- 克隆`mall-admin-web`项目，并导入到IDEA中完成编译：[前端项目地址](https://github.com/macrozheng/mall-admin-web);
-- `mall-admin-web`项目的安装及部署请参考：[mall前端项目的安装与部署](https://www.macrozheng.com/mall/deploy/mall_deploy_web.html) 。
+### 6. 接口调试
 
-> Docker环境部署
+项目中已经提供 Postman 集合，可直接导入使用：
 
-- 使用虚拟机安装CentOS7.6请参考：[虚拟机安装及使用Linux，看这一篇就够了](https://www.macrozheng.com/tool/linux_install.html);
-- 本项目Docker镜像构建请参考：[使用Maven插件为SpringBoot应用构建Docker镜像](https://www.macrozheng.com/project/maven_docker_fabric8.html);
-- 本项目在Docker容器下的部署请参考：[mall在Linux环境下的部署（基于Docker容器）](https://www.macrozheng.com/mall/deploy/mall_deploy_docker.html);
-- 本项目使用Docker Compose请参考： [mall在Linux环境下的部署（基于Docker Compose）](https://www.macrozheng.com/mall/deploy/mall_deploy_docker_compose.html);
-- 本项目在Linux下的自动化部署请参考：[mall在Linux环境下的自动化部署（基于Jenkins）](https://www.macrozheng.com/mall/deploy/mall_deploy_jenkins.html);
+```text
+document/postman/mall-admin.postman_collection.json
+document/postman/mall-portal.postman_collection.json
+```
 
-> 相关环境部署
+导入后可优先验证以下能力是否正常：
 
-- ELK日志收集系统的搭建请参考：[mall项目ELK日志收集解决方案](https://www.macrozheng.com/project/mall_kibana_start.html);
-- 使用MinIO存储文件请参考：[使用MinIO实现文件存储](https://www.macrozheng.com/project/minio_console_start.html);
-- 读写分离解决方案请参考：[你还在代码里做读写分离么，试试这个中间件吧](https://www.macrozheng.com/project/gaea.html);
-- Redis集群解决方案请参考：[Docker环境下秒建Redis集群](https://www.macrozheng.com/blog/redis_cluster.html) 。
+- 后台登录
+- 商品列表查询
+- 首页内容查询
+- 商品搜索
+- 购物车与订单接口
+- 秒杀活动接口
 
-## 公众号
+## 运行建议
 
-加微信群交流，关注公众号「**macrozheng**」，回复「**加群**」即可。
+### 后台管理优先体验
 
-![公众号图片](./document/resource/qrcode_for_macrozheng_258.jpg)
+如果你是第一次接触这个项目，建议先从 `mall-admin` 模块开始：
 
-## 许可证
+- 依赖最少
+- 业务覆盖全面
+- 更容易验证数据库、Redis、权限配置是否正确
 
-[Apache License 2.0](https://github.com/macrozheng/mall/blob/master/LICENSE)
+### 秒杀功能体验说明
 
-Copyright (c) 2018-2026 macrozheng
+如果你要测试秒杀链路，除了启动 `mall-portal` 外，还需要保证：
+
+- Redis 正常运行
+- RabbitMQ 正常运行
+- 秒杀活动、场次、商品数据已经准备完成
+
+秒杀链路依赖 Redis 缓存库存状态、RabbitMQ 异步下单以及订单超时关闭机制，相关依赖缺失时可能无法完整验证。
+
+### 搜索功能体验说明
+
+如果你要测试搜索模块，需要先：
+
+- 启动 Elasticsearch
+- 启动 `mall-search`
+- 将商品数据导入搜索索引
+
+否则商品搜索、筛选和推荐能力无法正常使用。
+
+## 补充说明
+
+- `document` 目录中包含数据库脚本、Docker 部署文件、接口调试集合和部分架构资料
+- 如果只是用于学习业务代码，优先阅读 `mall-admin`、`mall-portal`、`mall-search` 三个模块
+- 如果只是想快速跑通，不建议第一次就同时启用全部中间件和全部模块
